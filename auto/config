@@ -10,7 +10,7 @@ lb config noauto \
     --bootloaders "grub-pc grub-efi" \
     --archive-areas "main contrib non-free-firmware" \
     --system live \
-    --debian-installer false \
+    --debian-installer none \
     --firmware-binary true \
     --firmware-chroot true \
     --apt-recommends true \
