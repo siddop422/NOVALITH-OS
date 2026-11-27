@@ -4,12 +4,15 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# Only the newest push for a ref should consume a live-image build runner.
+concurrency:
+  group: novalithos-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
