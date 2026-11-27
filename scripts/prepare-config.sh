@@ -200,6 +200,12 @@ write_png(os.path.join(out,"slide1.png"),1440,900,True)
 PY
 fi
 
+# Remove Debian-branded desktop entry/autostart supplied by the settings package.
+# The Debian helper executable is retained and called by our own launcher.
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+rm -f /usr/share/applications/calamares-install-debian.desktop
+rm -f /usr/share/pixmaps/install-debian.png
+
 chmod 0755 /usr/local/bin/novalith-installer 2>/dev/null || true
 chmod 0755 /etc/skel/Desktop/Install_NovalithOS.desktop
 HOOK
