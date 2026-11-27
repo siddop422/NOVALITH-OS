@@ -1,0 +1,50 @@
+name: Build NovalithOS ISO
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build amd64 live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Debian Live build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            live-build debootstrap xorriso squashfs-tools \
+            grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin \
+            dosfstools mtools isolinux syslinux-common rsync \
+            ca-certificates curl file
+
+      - name: Build ISO
+        run: sudo ./scripts/build-iso.sh
+
+      - name: Validate ISO and checksum
+        run: |
+          test -s NovalithOS-0.1.0-amd64.iso
+          sha256sum --check NovalithOS-0.1.0-amd64.iso.sha256
+          xorriso -indev NovalithOS-0.1.0-amd64.iso -report_el_torito plain
+          file NovalithOS-0.1.0-amd64.iso
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: novalithos-iso
+          path: |
+            NovalithOS-0.1.0-amd64.iso
+            NovalithOS-0.1.0-amd64.iso.sha256
+          if-no-files-found: error
+          retention-days: 30

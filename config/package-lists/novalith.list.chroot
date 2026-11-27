@@ -1,0 +1,74 @@
+# NovalithOS 0.1.0 — desktop, applications, drivers and installer.
+# XFCE is chosen to keep idle resource use modest on 4 GB systems.
+
+# Desktop and display manager
+xfce4
+xfce4-terminal
+xfce4-goodies
+lightdm
+lightdm-gtk-greeter
+dbus-x11
+polkitd
+pkexec
+greybird-gtk-theme
+adwaita-icon-theme
+
+# Everyday applications
+thunar
+thunar-archive-plugin
+mousepad
+ristretto
+mpv
+xarchiver
+unzip
+zip
+galculator
+firefox-esr
+
+# Networking, audio, Bluetooth and power
+network-manager
+network-manager-gnome
+wpasupplicant
+wireless-tools
+bluez
+blueman
+pipewire-audio
+pipewire-alsa
+wireplumber
+pavucontrol
+alsa-utils
+xfce4-pulseaudio-plugin
+xfce4-power-manager
+xfce4-notifyd
+xfce4-screenshooter
+
+# System tools and package management
+synaptic
+gparted
+xfce4-taskmanager
+xfce4-appfinder
+curl
+wget
+git
+ca-certificates
+sudo
+nano
+less
+htop
+pciutils
+usbutils
+mesa-utils
+libgl1-mesa-dri
+python3
+
+# Graphical installer
+calamares
+calamares-settings-debian
+
+# Firmware for common laptops; requires non-free-firmware archive area
+firmware-linux
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-brcm80211
+intel-microcode

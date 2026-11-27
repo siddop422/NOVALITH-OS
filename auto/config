@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+# Debian Live's auto/config entry point. "noauto" prevents recursion.
+lb config noauto \
+    --mode debian \
+    --distribution trixie \
+    --architectures amd64 \
+    --binary-images iso-hybrid \
+    --bootloaders "grub-pc grub-efi" \
+    --archive-areas "main contrib non-free-firmware" \
+    --system live \
+    --debian-installer false \
+    --firmware-binary true \
+    --firmware-chroot true \
+    --apt-recommends true \
+    --apt-secure true \
+    --iso-application "NovalithOS Live" \
+    --iso-publisher "NovalithOS Project" \
+    --iso-preparer "NovalithOS Build System" \
+    --iso-volume "NOVALITH_0_1_0" \
+    --bootappend-live "boot=live components hostname=novalith username=novalith quiet" \
+    --uefi-secure-boot auto \
+    --checksums sha256 \
+    --memtest none \
+    "$@"
