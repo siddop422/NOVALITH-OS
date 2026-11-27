@@ -9,6 +9,7 @@ lightdm
 lightdm-gtk-greeter
 dbus-x11
 polkitd
+mate-polkit
 pkexec
 greybird-gtk-theme
 adwaita-icon-theme
