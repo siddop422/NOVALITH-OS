@@ -45,6 +45,14 @@ NovalithOS is a custom Linux distribution, not a new kernel. Reimplementing Linu
 | Installer | Calamares with Debian's tested modules, rebranded by this project |
 | Original work | Build configuration, package selection, branding, desktop defaults, installer launcher, build scripts and future NovalithOS utilities |
 
+## Versions and direct ISO downloads
+
+Current development version: **v0.1.0 Alpha 1**.
+
+After a successful build is published, the bootable ISO is available directly from the [latest GitHub Release](https://github.com/siddop422/NOVALITH-OS/releases/latest). Each release includes the ISO and its SHA-256 checksum as separate downloadable assets. Releases are marked as pre-releases until hardware testing is complete.
+
+The authoritative version number is stored in the root `VERSION` file. Bump it using semantic versioning (for example, `0.1.1` or `0.2.0`) when preparing a new release.
+
 ## Build and download
 
 The recommended build route is GitHub Actions. Every push to `main` starts the **Build NovalithOS ISO** workflow.
