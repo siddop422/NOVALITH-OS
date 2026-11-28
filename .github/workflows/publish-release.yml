@@ -1,0 +1,94 @@
+name: Publish NovalithOS release
+
+on:
+  workflow_run:
+    workflows: ["Build NovalithOS ISO"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: read
+
+# Do not allow parallel release creation for this distribution.
+concurrency:
+  group: novalithos-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the exact source used for the ISO
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Read and validate version
+        id: version
+        shell: bash
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must be MAJOR.MINOR.PATCH; got: $VERSION" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Download ISO artifact from the successful build
+        uses: actions/download-artifact@v4
+        with:
+          name: novalithos-iso
+          path: release-assets
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Verify release assets
+        shell: bash
+        run: |
+          ISO="NovalithOS-${{ steps.version.outputs.version }}-amd64.iso"
+          test -s "release-assets/$ISO"
+          test -s "release-assets/$ISO.sha256"
+          cd release-assets
+          sha256sum --check "$ISO.sha256"
+
+      - name: Check whether this version was already released
+        id: release-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists; leaving its assets unchanged."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish versioned release with direct ISO downloads
+        if: steps.release-check.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
+          name: NovalithOS ${{ steps.version.outputs.tag }} — Alpha 1
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            ## NovalithOS ${{ steps.version.outputs.tag }} — Alpha 1
+
+            This is an early development build of NovalithOS, a lightweight Debian 13-based Linux distribution using XFCE.
+
+            **Downloads**
+            - `NovalithOS-${{ steps.version.outputs.version }}-amd64.iso`: bootable amd64 live image.
+            - `NovalithOS-${{ steps.version.outputs.version }}-amd64.iso.sha256`: SHA-256 checksum.
+
+            **Important:** This ISO has passed the automated image build checks only. Hardware compatibility and installation have not been certified on all computers. Boot the live session and test your hardware before installing. Installing can erase the disk you select; back up your data first.
+          files: |
+            release-assets/NovalithOS-${{ steps.version.outputs.version }}-amd64.iso
+            release-assets/NovalithOS-${{ steps.version.outputs.version }}-amd64.iso.sha256
+          fail_on_unmatched_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}
