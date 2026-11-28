@@ -41,17 +41,19 @@ jobs:
 
       - name: Validate ISO and checksum
         run: |
-          test -s NovalithOS-0.1.0-amd64.iso
-          sha256sum --check NovalithOS-0.1.0-amd64.iso.sha256
-          xorriso -indev NovalithOS-0.1.0-amd64.iso -report_el_torito plain
-          file NovalithOS-0.1.0-amd64.iso
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          ISO="NovalithOS-${VERSION}-amd64.iso"
+          test -s "$ISO"
+          sha256sum --check "$ISO.sha256"
+          xorriso -indev "$ISO" -report_el_torito plain
+          file "$ISO"
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: novalithos-iso
           path: |
-            NovalithOS-0.1.0-amd64.iso
-            NovalithOS-0.1.0-amd64.iso.sha256
+            NovalithOS-*-amd64.iso
+            NovalithOS-*-amd64.iso.sha256
           if-no-files-found: error
           retention-days: 30
