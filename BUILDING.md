@@ -36,7 +36,7 @@ cd NOVALITH-OS
 sudo ./scripts/build-iso.sh
 ```
 
-The ISO and checksum are written to the repository root.
+The version is read from the root `VERSION` file. The ISO and checksum are written to the repository root as `NovalithOS-VERSION-amd64.iso` and its `.sha256` file.
 
 ## Disk and memory warning
 
