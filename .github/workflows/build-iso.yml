@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 # Only the newest push for a ref should consume a live-image build runner.
 concurrency:
@@ -48,6 +48,17 @@ jobs:
           xorriso -indev "$ISO" -report_el_torito plain
           file "$ISO"
 
+      - name: Read release version
+        id: release-version
+        shell: bash
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "VERSION must be MAJOR.MINOR.PATCH; got: $VERSION" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
@@ -57,3 +68,49 @@ jobs:
             NovalithOS-*-amd64.iso.sha256
           if-no-files-found: error
           retention-days: 30
+      - name: Check whether this version already has a release
+        id: release-check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.release-version.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          STATUS="$(curl -sS -o /tmp/release.json -w '%{http_code}' \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          if [[ "$STATUS" == "200" ]]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG already exists; it will not be overwritten."
+          elif [[ "$STATUS" == "404" ]]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            cat /tmp/release.json >&2
+            echo "GitHub release lookup failed with HTTP $STATUS." >&2
+            exit 1
+          fi
+
+      - name: Publish versioned GitHub Release with direct ISO downloads
+        if: steps.release-check.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.release-version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: NovalithOS v${{ steps.release-version.outputs.version }} — Alpha 1
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            ## NovalithOS v${{ steps.release-version.outputs.version }} — Alpha 1
+
+            Early development release of the lightweight Debian 13-based NovalithOS distribution using XFCE.
+
+            **Direct downloads**
+            - `NovalithOS-${{ steps.release-version.outputs.version }}-amd64.iso` — bootable amd64 live image.
+            - `NovalithOS-${{ steps.release-version.outputs.version }}-amd64.iso.sha256` — SHA-256 checksum.
+
+            **Safety:** Automated image checks have passed, but this ISO is not certified for all hardware. Test the live session before installing. Installing can erase the selected disk; back up important data and inspect the target disk carefully.
+          files: |
+            NovalithOS-${{ steps.release-version.outputs.version }}-amd64.iso
+            NovalithOS-${{ steps.release-version.outputs.version }}-amd64.iso.sha256
+          fail_on_unmatched_files: true
+          token: ${{ secrets.GITHUB_TOKEN }}
