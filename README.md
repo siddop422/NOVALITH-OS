@@ -49,9 +49,15 @@ NovalithOS is a custom Linux distribution, not a new kernel. Reimplementing Linu
 
 Current development version: **v0.1.0 Alpha 1**.
 
-After a successful build is published, the bootable ISO is available directly from the [latest GitHub Release](https://github.com/siddop422/NOVALITH-OS/releases/latest). Each release includes the ISO and its SHA-256 checksum as separate downloadable assets. Releases are marked as pre-releases until hardware testing is complete.
+Once the first automated release is published, use these direct downloads:
 
-The authoritative version number is stored in the root `VERSION` file. Bump it using semantic versioning (for example, `0.1.1` or `0.2.0`) when preparing a new release.
+- [Download NovalithOS v0.1.0 ISO](https://github.com/siddop422/NOVALITH-OS/releases/download/v0.1.0/NovalithOS-0.1.0-amd64.iso)
+- [Download SHA-256 checksum](https://github.com/siddop422/NOVALITH-OS/releases/download/v0.1.0/NovalithOS-0.1.0-amd64.iso.sha256)
+- [Browse all releases](https://github.com/siddop422/NOVALITH-OS/releases)
+
+The authoritative version number is stored in the root `VERSION` file. After a successful build on `main`, the release workflow downloads that exact build artifact, verifies its checksum, creates a versioned GitHub Release, and attaches the ISO and checksum as separate assets. Releases remain marked as pre-releases until hardware testing is complete. A version that already exists is never overwritten automatically.
+
+Bump `VERSION` using semantic versioning (for example, `0.1.1` or `0.2.0`) when preparing a new release.
 
 ## Build and download
 
