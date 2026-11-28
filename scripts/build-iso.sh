@@ -29,8 +29,14 @@ lb config
 echo "==> Building NovalithOS (Debian packages will be downloaded)"
 lb build
 
+VERSION="$(tr -d '[:space:]' < VERSION)"
+if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Invalid VERSION file: $VERSION (expected MAJOR.MINOR.PATCH)" >&2
+    exit 1
+fi
+
 SOURCE_ISO="live-image-amd64.hybrid.iso"
-TARGET_ISO="NovalithOS-0.1.0-amd64.iso"
+TARGET_ISO="NovalithOS-${VERSION}-amd64.iso"
 
 if [[ ! -s "$SOURCE_ISO" ]]; then
     echo "Expected ISO not found: $SOURCE_ISO" >&2
